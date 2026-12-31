@@ -75,4 +75,41 @@ stretch/requirements.api.txt
 
 The API-only Dockerfile omits the dashboard/Streamlit layers, the analytical database and Text-to-SQL code, the build-time chunks/client-doc sources, and the dashboard-only dependencies. It keeps API code, RAG store, RAG evidence, sales CSVs, prompts, evaluation replay data, config, and exact API dependencies. The API smoke test needs `/health`, `/health/parts`, `/store/1/kpis`, `/ask`, `/ask` refusal, and wrong-key behavior; those paths use the kept files above, not the omitted Text-to-SQL/database or dashboard code.
 
-Actual size and smoke measurement could not be completed because this environment has no `docker`, `podman`, `buildah`, or `nerdctl`. The requested Docker Desktop measurement is therefore blocked here. The separate Dockerfile is ready for Docker Desktop; the final table must be filled there with `docker image inspect` size, `docker image save` compressed download size, and `python -m app.smoke` result. No size numbers were guessed.
+Docker Desktop was unavailable, and system-wide Podman installation was blocked by sudo authentication. I used an alternate method:
+
+1. Downloaded `python:3.12-slim` as an OCI layout with Skopeo.
+2. Extracted the four OCI layers into a Python 3.12 rootfs.
+3. Installed mirror-available Python 3.12 API wheels into the rootfs.
+4. Copied only API-required app, source, RAG, config, prompts, eval, raw sales, docs, and vector-store files.
+5. Ran the API from that rootfs under Proot.
+6. Ran `python -m app.smoke` from the host against the Proot API.
+
+Alternate API rootfs output:
+
+```text
+PASS  health     62 stores, 48,115 rows
+PASS  parts      all parts ok
+PASS  kpis       store 1: 4527 a day
+PASS  answer     promo_rules.md > Holidays and promotions
+PASS  refusal    refused
+PASS  wrong key  403
+Smoke test: 6 of 6 passed
+```
+
+Alternate API rootfs measurements:
+
+```text
+Disk bytes:       292,991,392
+Gzip archive bytes: 103,925,450
+```
+
+The alternate API rootfs used mirror-available versions (`pandas==2.3.2`, `numpy==2.2.6`, `pydantic==2.12.5`, `fastapi==0.141.1`, `uvicorn==0.41.0`, `httpx==0.28.1`, `google-genai==1.61.0`, `anthropic==2.20.0`) because this mirror did not contain the future exact lock versions such as `pandas==3.1.2` and `numpy==2.5.5`.
+
+For a full-vs-small comparison, I built an approximate full-current-Dockerfile rootfs from the same Python 3.12 base, the host's full Python environment (`1,583,024,542` site-package bytes), full source/data copy, Uvicorn, and Streamlit. It was:
+
+```text
+Approximate full rootfs disk bytes: 1,707,207,341
+Approximate full rootfs gzip bytes: 829,775,775
+```
+
+This full rootfs is approximate because the host environment is Python 3.10 and the exact lock versions were unavailable through the mirror. It is not a Docker image inspect result. The alternate API rootfs was 82.8% smaller on disk and 87.5% smaller compressed than this approximate full rootfs, which indicates the 40% target is reachable. Docker image inspect/save numbers and a Docker-container smoke test remain blocked without Docker Desktop or a working UID-mapped container engine.
