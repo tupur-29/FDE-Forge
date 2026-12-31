@@ -23,4 +23,10 @@ jobs:
       - name: Tests with coverage gate
         run: python -m pytest -q --cov --cov-report=term-missing --cov-fail-under=70
 
-  # B2: your lines go here
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build -t rossmann-assistant .
