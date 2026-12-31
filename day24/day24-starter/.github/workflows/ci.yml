@@ -22,6 +22,8 @@ jobs:
         run: python -m scripts.check_locked
       - name: Tests with coverage gate
         run: python -m pytest -q --cov --cov-report=term-missing --cov-fail-under=70
+      - name: Quality gate
+        run: python -m scripts.quality_gate
 
   build:
     runs-on: ubuntu-latest

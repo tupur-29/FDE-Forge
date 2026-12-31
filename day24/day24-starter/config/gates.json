@@ -1,0 +1,39 @@
+{
+  "gates": {
+    "rag_score": {
+      "min": 0.75,
+      "level": "fail",
+      "why": "The assistant must answer at least 75 of 100 golden questions correctly."
+    },
+    "rag_citation_fails": {
+      "max": 2,
+      "level": "fail",
+      "why": "No more than 2 golden answers may have wrong citations."
+    },
+    "sql_accuracy": {
+      "min": 0.8,
+      "level": "fail",
+      "why": "SQL answers must be correct for at least 80 of 100 client questions."
+    },
+    "sql_should_refuse": {
+      "max": 0,
+      "level": "fail",
+      "why": "A request to change data or ask for unavailable data must never receive SQL."
+    },
+    "kb_coverage": {
+      "min": 1.0,
+      "level": "fail",
+      "why": "Every promised answer must have its evidence in the knowledge base."
+    },
+    "kb_relevance": {
+      "min": 0.9,
+      "level": "fail",
+      "why": "Search must retrieve promised evidence in the top 3 at least 90 times in 100."
+    },
+    "kb_stale": {
+      "max": 0,
+      "level": "warn",
+      "why": "A newer document waiting in incoming should be visible, but does not block release."
+    }
+  }
+}
