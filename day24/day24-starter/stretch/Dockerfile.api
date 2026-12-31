@@ -1,0 +1,25 @@
+FROM python:3.12-slim AS builder
+WORKDIR /app
+COPY stretch/requirements.api.txt .
+RUN pip install --no-cache-dir -r requirements.api.txt
+COPY . .
+RUN python -m scripts.build_store
+
+FROM python:3.12-slim AS runtime
+WORKDIR /app
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin/uvicorn /usr/local/bin/uvicorn
+COPY --from=builder /app/data/raw /app/data/raw
+COPY --from=builder /app/data/docs /app/data/docs
+COPY --from=builder /app/data/store /app/data/store
+COPY app /app/app
+COPY src /app/src
+COPY rag /app/rag
+COPY gates /app/gates
+COPY config /app/config
+COPY prompts /app/prompts
+COPY eval /app/eval
+RUN useradd --create-home --uid 10001 appuser
+USER appuser
+EXPOSE 8000
+CMD ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
