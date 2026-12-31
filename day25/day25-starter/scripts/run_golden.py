@@ -10,9 +10,35 @@ With --live but no Azure key on this machine, it says so and uses the stand-in.
 """
 import argparse
 import csv
+import os
 from pathlib import Path
 
 from src import assistant, clock, llm, logs
+
+
+def load_repo_env() -> None:
+    """Load the repository .env without replacing shell variables."""
+    path = Path(__file__).resolve().parents[3] / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+        if "=" not in line:
+            continue
+        name, value = line.split("=", 1)
+        name = name.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if name:
+            os.environ.setdefault(name, value)
+    chat_deployment = os.environ.get("AZURE_OPENAI_CHAT_DEPLOYMENT", "").strip()
+    if chat_deployment and not os.environ.get("AZURE_OPENAI_DEPLOYMENT"):
+        os.environ["AZURE_OPENAI_DEPLOYMENT"] = chat_deployment
 
 
 def run(log_path, fresh: bool = True) -> list[dict]:
@@ -25,6 +51,7 @@ def run(log_path, fresh: bool = True) -> list[dict]:
 
 
 if __name__ == "__main__":
+    load_repo_env()
     ap = argparse.ArgumentParser()
     ap.add_argument("log", nargs="?")
     ap.add_argument("--live", action="store_true", help="call gpt-4.1-mini on Azure")
