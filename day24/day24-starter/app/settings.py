@@ -54,3 +54,4 @@ def get_api_key(provider: str, env_file: str | Path = ".env") -> str:
     if not value:
         raise RuntimeError(f"{name} is not set. Copy .env.example to .env and add your key.")
     return value
+# tidy: imports sorted

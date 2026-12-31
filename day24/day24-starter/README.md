@@ -85,3 +85,4 @@ they say so and show the command to start it.
   compares them with the client's limits (the gates file in the config folder, written in Challenge 2), and fails (exit code 1) if a "fail" limit is broken.
 - The image installs from `requirements.lock` (every library at one exact version). `requirements.txt` stays the short list.
 - Day 11's `.github/workflows/tests.yml` is unchanged: its own client tests check it.
+

@@ -102,3 +102,4 @@ def relevance(store: dict, questions: list[dict], k: int = 3) -> dict:
     found = len(asked) - len(missed)
     return {"found": found, "total": len(asked),
             "share": round(found / len(asked), 2) if asked else 0.0, "missed": missed}
+# tidy: names

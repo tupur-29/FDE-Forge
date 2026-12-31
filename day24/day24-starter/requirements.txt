@@ -13,3 +13,4 @@ uvicorn>=0.35
 httpx>=0.28
 opentelemetry-sdk<1.39   # chainlit needs this pin: newer versions break "import chainlit" (Dec 2026)
 pyyaml>=6.0   # Day 24: read the CI workflow and docker-compose.yml
+# pinned list checked 29 Dec

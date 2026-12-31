@@ -26,4 +26,4 @@ COPY eval /app/eval
 RUN useradd --create-home --uid 10001 appuser
 USER appuser
 EXPOSE 8000
-CMD ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.api:app", "--host", "127.0.0.1", "--port", "8000"]

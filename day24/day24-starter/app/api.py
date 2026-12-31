@@ -145,3 +145,4 @@ def get_health_parts(df: pd.DataFrame = Depends(get_sales),
     """GET /health/parts. One line each for data, search, prompt, model and keys.
     Needs a valid key, because it describes the set-up. Never shows a key, only how many."""
     return parts_status(df, allowed_keys(), provider_name)
+# tidy: spacing

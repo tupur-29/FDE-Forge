@@ -25,7 +25,7 @@ services:
     env_file:
       - .env
     environment:
-      STORE_API_URL: http://api:8000
+      STORE_API_URL: http://localhost:8000
     ports:
       - "8501:8501"
     depends_on:

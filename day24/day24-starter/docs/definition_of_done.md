@@ -20,3 +20,4 @@ Some things the script cannot check. The team checks these by hand and writes th
 | The dashboard and the chat both answer through the API, live in a browser | | |
 | The smoke test passes on a fresh terminal | | |
 | Each team member can explain one part of the flow | | |
+
